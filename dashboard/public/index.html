@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creator Lead OS</title>
+  <link rel="stylesheet" href="styles.css?v=20260521-3" />
+</head>
+<body>
+  <canvas id="networkCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="menubar">
+      <a class="brand" href="#overview" aria-label="Creator Lead OS">
+        <span class="brand-icon">CL</span>
+        <span>
+          <strong>Creator Lead OS</strong>
+          <small>Automation cockpit</small>
+        </span>
+      </a>
+
+      <nav class="menu-links" id="menuLinks">
+        <a class="active" href="#overview">Overview</a>
+        <a href="#automation">Automation</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#leads">Leads</a>
+        <a href="#logs">Logs</a>
+      </nav>
+
+      <div class="menu-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" title="Switch theme">
+          <span></span>
+        </button>
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu">
+          <i></i><i></i><i></i>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="overview" class="hero section">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">AI automation dashboard</p>
+          <h1>Find creator leads while the system runs itself.</h1>
+          <p class="hero-text">
+            Launch the YouTube scraper, watch the pipeline move in real time,
+            inspect lead quality, and export your outreach list from one control room.
+          </p>
+
+          <div class="hero-actions">
+            <button id="runBtn" class="btn primary" type="button">
+              <span class="icon play"></span>
+              Start run
+            </button>
+            <button id="stopBtn" class="btn danger" type="button">
+              <span class="icon stop"></span>
+              Stop
+            </button>
+            <a id="csvExport" class="btn glass" href="/api/export/csv">
+              <span class="icon file"></span>
+              CSV
+            </a>
+            <a id="jsonExport" class="btn glass" href="/api/export/json">
+              <span class="icon code"></span>
+              JSON
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-console reveal">
+          <div class="console-top">
+            <span class="orb live"></span>
+            <span id="sideStatus">Idle</span>
+            <small id="sideUpdated">No updates yet</small>
+          </div>
+          <div class="radial-wrap">
+            <div class="radial" id="progressRadial">
+              <strong id="progressPercent">0%</strong>
+              <span>complete</span>
+            </div>
+          </div>
+          <div class="console-message">
+            <strong id="stepLabel">Ready</strong>
+            <p id="messageLabel">Waiting for a run to start.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="metrics section reveal" aria-label="Automation metrics">
+        <article class="metric-card">
+          <span class="metric-icon search"></span>
+          <small>Raw channels</small>
+          <strong id="rawCount">0</strong>
+          <em>Search discovery</em>
+        </article>
+        <article class="metric-card">
+          <span class="metric-icon filter"></span>
+          <small>Filtered</small>
+          <strong id="filteredCount">0</strong>
+          <em>Matched criteria</em>
+        </article>
+        <article class="metric-card">
+          <span class="metric-icon lead"></span>
+          <small>Leads</small>
+          <strong id="leadCount">0</strong>
+          <em>Ready for outreach</em>
+        </article>
+        <article class="metric-card">
+          <span class="metric-icon pulse"></span>
+          <small>Progress</small>
+          <strong id="progressText">0 / 0</strong>
+          <em>Tasks complete</em>
+        </article>
+      </section>
+
+      <section id="automation" class="section command-grid">
+        <article class="panel command-panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Run builder</p>
+              <h2>Automation settings</h2>
+            </div>
+            <span id="statusPill" class="status-pill idle">Idle</span>
+          </div>
+
+          <form id="runForm" class="run-form">
+            <label class="wide input-group">
+              <span>Keywords</span>
+              <input name="keywords" placeholder="Type keywords separated by commas" required />
+            </label>
+            <label class="input-group">
+              <span>Min subscribers</span>
+              <input name="min_subs" type="number" value="10000" min="0" />
+            </label>
+            <label class="input-group">
+              <span>Max subscribers</span>
+              <input name="max_subs" type="number" value="500000" min="0" />
+            </label>
+            <label class="input-group">
+              <span>Min videos</span>
+              <input name="min_videos" type="number" value="5" min="0" />
+            </label>
+            <label class="input-group">
+              <span>Concurrency</span>
+              <input name="concurrency" type="number" value="3" min="1" max="10" />
+            </label>
+            <label class="switch-row">
+              <input name="skip_scrape" type="checkbox" />
+              <span></span>
+              <b>API-only run</b>
+            </label>
+          </form>
+
+          <div class="progress-track">
+            <span id="progressFill"></span>
+          </div>
+        </article>
+
+        <article class="panel quality-panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Lead quality</p>
+              <h2>Signal mix</h2>
+            </div>
+            <button id="refreshBtn" class="round-btn" type="button" title="Refresh">
+              <span class="icon refresh"></span>
+            </button>
+          </div>
+
+          <div class="quality-rings">
+            <div class="quality-row hot">
+              <span>Hot</span>
+              <div><i id="hotBar"></i></div>
+              <strong id="hotCount">0</strong>
+            </div>
+            <div class="quality-row warm">
+              <span>Warm</span>
+              <div><i id="warmBar"></i></div>
+              <strong id="warmCount">0</strong>
+            </div>
+            <div class="quality-row cold">
+              <span>Cold</span>
+              <div><i id="coldBar"></i></div>
+              <strong id="coldCount">0</strong>
+            </div>
+          </div>
+
+          <dl class="meta-grid">
+            <div><dt>Started</dt><dd id="startedAt">-</dd></div>
+            <div><dt>Finished</dt><dd id="finishedAt">-</dd></div>
+            <div><dt>Error</dt><dd id="errorText">-</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="pipeline" class="section pipeline reveal">
+        <div class="section-head">
+          <p class="eyebrow">Pipeline</p>
+          <h2>How the automation is moving</h2>
+        </div>
+        <div class="pipeline-steps" id="pipelineSteps">
+          <article data-step="search"><span>1</span><strong>Search</strong><small>YouTube API keywords</small></article>
+          <article data-step="stats"><span>2</span><strong>Stats</strong><small>Channel metrics</small></article>
+          <article data-step="filter"><span>3</span><strong>Filter</strong><small>Subscriber fit</small></article>
+          <article data-step="scrape"><span>4</span><strong>Scrape</strong><small>About pages</small></article>
+          <article data-step="export"><span>5</span><strong>Export</strong><small>CSV and integrations</small></article>
+        </div>
+      </section>
+
+      <section id="leads" class="section panel leads-panel reveal">
+        <div class="panel-head table-head">
+          <div>
+            <p class="eyebrow">Live leads</p>
+            <h2>Outreach table</h2>
+          </div>
+          <div class="table-controls">
+            <label class="search-box">
+              <span class="icon magnify"></span>
+              <input id="searchInput" placeholder="Search channel, niche, email" />
+            </label>
+            <select id="tierFilter">
+              <option value="all">All tiers</option>
+              <option value="Hot">Hot</option>
+              <option value="Warm">Warm</option>
+              <option value="Cold">Cold</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Score</th>
+                <th>Tier</th>
+                <th>Channel</th>
+                <th>Subscribers</th>
+                <th>Contact</th>
+                <th>Links</th>
+              </tr>
+            </thead>
+            <tbody id="leadsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="logs" class="section panel logs-panel reveal">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Activity stream</p>
+            <h2>Scraper log</h2>
+          </div>
+          <span class="stream-pill"><i></i> live</span>
+        </div>
+        <pre id="logPanel">No log data yet.</pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=20260521-3"></script>
+</body>
+</html>
